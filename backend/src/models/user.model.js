@@ -16,6 +16,12 @@ const userSchema = mongoose.Schema(
       required: false,
       default: null,
     },
+    name: {
+      type: String,
+      required: false,
+      trim: true,
+      default: null,
+    },
     fullName: {
       type: String,
       required: false,
@@ -57,6 +63,36 @@ const userSchema = mongoose.Schema(
       type: String,
       enum: roles,
     },
+    callingCode: {
+      type: String,
+      required: false,
+      default: null
+    },
+    phoneNumber: {
+      type: Number,
+      required: false,
+      default: null
+    },
+    nidNumber: {
+      type: Number,
+      required: false,
+      default: null
+    },
+    isNIDVerified: {
+      type: Boolean,
+      default: false,
+      default: null
+    },
+    dataOfBirth: {
+      type: Date,
+      required: false,
+      default: null
+    },
+    address: {
+      type: String,
+      required: false,
+      default: null
+    },
     oneTimeCode: {
       type: String,
       required: false,
@@ -64,9 +100,13 @@ const userSchema = mongoose.Schema(
     },
     isEmailVerified: {
       type: Boolean,
-      default: false,
+      default: true,
     },
     isResetPassword: {
+      type: Boolean,
+      default: false,
+    },
+    isProfileCompleted: {
       type: Boolean,
       default: false,
     },
@@ -78,6 +118,36 @@ const userSchema = mongoose.Schema(
     isDeleted: {
       type: Boolean,
       default: false
+    },
+
+    securitySettings: {
+      recoveryEmail: {
+        type: String,
+        lowercase: true,
+        trim: true,
+        match: [/^\S+@\S+\.\S+$/, "Invalid email format"],
+        default: null,
+      },
+      recoveryPhone: {
+        type: String,
+        trim: true,
+        match: [/^\+?[1-9]\d{1,14}$/, "Invalid phone number format"],
+        default: null,
+      },
+      securityQuestion: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+      securityAnswer: {
+        type: String,
+        required: function () {
+          return !!this.securityQuestion;
+        },
+        set: (answer) => (answer ? require("crypto").createHash("sha256").update(answer).digest("hex") : null),
+        select: false,
+        default: null,
+      },
     },
   },
   {
@@ -106,8 +176,17 @@ userSchema.methods.isPasswordMatch = async function (password) {
   return bcrypt.compare(password, user.password);
 };
 
+userSchema.virtual("passwordHash").get(function () {
+  return this.password;
+});
+
 userSchema.pre("save", async function (next) {
   const user = this;
+  if (!user.name && user.fullName) {
+    user.name = user.fullName;
+  } else if (!user.fullName && user.name) {
+    user.fullName = user.name;
+  }
   if (user.isModified("password")) {
     user.password = await bcrypt.hash(user.password, 8);
   }

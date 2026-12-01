@@ -20,7 +20,7 @@ const register = catchAsync(async (req, res) => {
         firstName,
         lastName,
         email,
-        ...rest,
+        ...rest
       });
     } else if (!isUser.isEmailVerified) {
       await userService.isUpdateUser(isUser.id, {
@@ -28,7 +28,7 @@ const register = catchAsync(async (req, res) => {
         firstName,
         lastName,
         email,
-        ...rest,
+        ...rest
       });
     } else {
       throw new ApiError(httpStatus.BAD_REQUEST, "Email already taken");
@@ -39,7 +39,7 @@ const register = catchAsync(async (req, res) => {
       firstName,
       lastName,
       email,
-      ...rest,
+      ...rest
     });
   }
 
@@ -49,7 +49,7 @@ const register = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.CREATED,
       data: {},
-    }),
+    })
   );
 });
 
@@ -60,17 +60,10 @@ const login = catchAsync(async (req, res) => {
   if (isUser?.isDeleted === true) {
     throw new ApiError(httpStatus.BAD_REQUEST, "This Account is Deleted");
   }
-  if (isUser?.isEmailVerified === false) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Email not verified");
-  }
   if (!isUser) {
     throw new ApiError(httpStatus.NOT_FOUND, "No users found with this email");
   }
-  const user = await authService.loginUserWithEmailAndPassword(
-    email,
-    password,
-    fcmToken,
-  );
+  const user = await authService.loginUserWithEmailAndPassword(email, password, fcmToken);
 
   setTimeout(async () => {
     try {
@@ -91,7 +84,7 @@ const login = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.OK,
       data: { user, tokens },
-    }),
+    })
   );
 });
 
@@ -102,7 +95,7 @@ const logout = catchAsync(async (req, res) => {
       message: "LogOut Successful",
       status: "OK",
       statusCode: httpStatus.OK,
-    }),
+    })
   );
 });
 
@@ -116,10 +109,16 @@ const forgotPassword = catchAsync(async (req, res) => {
   if (!user) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "No users found with this email",
+      "No users found with this email"
     );
   }
-
+  // if(user.oneTimeCode === 'verified'){
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     "try 3 minute later"
+  //   );
+  // }
+  // Generate OTC (One-Time Code)
   const oneTimeCode =
     Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
 
@@ -129,19 +128,18 @@ const forgotPassword = catchAsync(async (req, res) => {
   await user.save();
 
   //console.log("oneTimeCode", user);
-
-  await emailService.sendResetPasswordEmail(
-    req.body.email,
-    oneTimeCode,
-    userName,
-  );
+    const userName =
+    user.fullName ||
+    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+    "User";
+  await emailService.sendResetPasswordEmail(req.body.email, oneTimeCode, userName);
   res.status(httpStatus.OK).json(
     response({
       message: "Email Sent",
       status: "OK",
       statusCode: httpStatus.OK,
       data: {},
-    }),
+    })
   );
 });
 
@@ -153,7 +151,7 @@ const resetPassword = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.OK,
       data: {},
-    }),
+    })
   );
 });
 
@@ -165,29 +163,47 @@ const changePassword = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.OK,
       data: {},
-    }),
+    })
   );
 });
 
 const sendVerificationEmail = catchAsync(async (req, res) => {
-  const verifyEmailToken = await tokenService.generateVerifyEmailToken(
-    req.user,
-  );
+  const user = req.user;
+
+  if (user.isEmailVerified) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Email already verified");
+  }
+
+  const oneTimeCode =
+    Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
+
+  user.oneTimeCode = oneTimeCode;
+  await user.save();
+
+  setTimeout(async () => {
+    try {
+      user.oneTimeCode = null;
+      await user.save();
+      console.log("Verification oneTimeCode reset to null after 3 minutes");
+    } catch (error) {
+      console.error("Error resetting verification oneTimeCode:", error);
+    }
+  }, 180000);
+
   const userName =
-    req.user.fullName ||
-    [req.user.firstName, req.user.lastName].filter(Boolean).join(" ") ||
+    user.fullName ||
+    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
     "User";
-  await emailService.sendVerificationEmail(
-    req.user.email,
-    verifyEmailToken,
-    userName,
-  );
+
+  await emailService.sendEmailVerification(user.email, oneTimeCode, userName);
+
   res.status(httpStatus.OK).json(
     response({
-      message: "Verification email sent",
+      message: "Verification email sent successfully",
       status: "OK",
       statusCode: httpStatus.OK,
-    }),
+      data: {},
+    })
   );
 });
 
@@ -202,7 +218,7 @@ const verifyEmail = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.OK,
       data: { user, tokens },
-    }),
+    })
   );
   // res.status(httpStatus.OK).send();
 });
@@ -215,7 +231,7 @@ const deleteMe = catchAsync(async (req, res) => {
       status: "OK",
       statusCode: httpStatus.OK,
       data: { user },
-    }),
+    })
   );
 });
 

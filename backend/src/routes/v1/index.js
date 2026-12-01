@@ -2,10 +2,9 @@ const express = require("express");
 const config = require("../../config/config");
 const authRoute = require("./auth.routes");
 const userRoute = require("./user.routes");
-const docsRoute = require("./docs.routes");
 const customerRoute = require("./customer.routes");
-
-
+const settingsRoute = require("./settings.routes");
+const docsRoute = require("./docs.routes");
 
 const router = express.Router();
 
@@ -18,12 +17,14 @@ const defaultRoutes = [
     path: "/users",
     route: userRoute,
   },
-
   {
-    path: "/customer",
+    path: "/customers",
     route: customerRoute,
   },
-
+  {
+    path: "/settings",
+    route: settingsRoute,
+  },
 ];
 
 const devRoutes = [

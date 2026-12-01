@@ -35,7 +35,7 @@ const updateUser = {
       firstName: Joi.string(),
       lastName: Joi.string(),
       fullName: Joi.string(),
-      // email: Joi.string().email(),
+      email: Joi.string().email(),
       phoneNumber: Joi.string(),
       callingCode: Joi.string(),
       nidNumber: Joi.string(),

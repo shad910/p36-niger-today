@@ -4,10 +4,28 @@ const { User } = require("../models");
 
 const usersData = [
   {
+    fullName: "Testing Super Admin",
+    email: "super.admin@gmail.com",
+    phoneNumber: "01735566789",
+    password: "$2a$08$cUQ3uMdbQjlyDF/dgn5mNuEt9fLJZqq8TaT9aKabrFuG5wND3/mPO", // password: 1qazxsw2
+    role: "superAdmin",
+    isEmailVerified: true,
+  },
+  {
     fullName: "Testing Admin",
     email: "admin@gmail.com",
-    password: "$2a$08$ZgrjsrDQaewnFZ2evqIvXewda1t9ngzzgyvgDM.sIHuf4f5EZVfaa", // AdminPass123
+    phoneNumber: "01735566789",
+    password: "$2a$08$cUQ3uMdbQjlyDF/dgn5mNuEt9fLJZqq8TaT9aKabrFuG5wND3/mPO",
     role: "admin",
+    isEmailVerified: true,
+  },
+  {
+    fullName: "Testing User",
+    email: "user@gmail.com",
+    phoneNumber: "01734456873",
+    dateOfBirth: "2000-06-22",
+    password: "$2a$08$cUQ3uMdbQjlyDF/dgn5mNuEt9fLJZqq8TaT9aKabrFuG5wND3/mPO",
+    role: "user",
     isEmailVerified: true,
   },
 ];

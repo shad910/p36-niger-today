@@ -10,8 +10,7 @@ let server;
 mongoose.connect(config.mongoose.url, config.mongoose.options).then(() => {
   logger.info("Connected to MongoDB");
   server = app.listen(config.port, myIp, () => {
-    // logger.info(`Listening to port ${config.port}`);
-    logger.info(`Listening to ip http://${myIp}:${config.port}`);
+    logger.info(`Listening to port ${config.port}`);
   });
 
   //initializing socket io
@@ -19,15 +18,22 @@ mongoose.connect(config.mongoose.url, config.mongoose.options).then(() => {
   const socketIO = require("./utils/socketIO");
   const io = socketIo(server, {
     cors: {
-      origin: "*"
+      origin: "*",
     },
   });
 
   socketIO(io);
 
   global.io = io;
-  server.listen(config.port, process.env.BACKEND_IP, () => {
-    // logger.info(`Socket IO listening to port ${config.port}`);
+
+  // Initialize automated reminder cron job
+  const { initReminderCron } = require("./services/cron.service");
+  initReminderCron();
+
+  // Auto backfill existing subscriptions if needed
+  const customerService = require("./services/customer.service");
+  customerService.syncExistingSubscriptions().catch((err) => {
+    logger.error(`Error syncing subscriptions: ${err.message}`);
   });
 });
 

@@ -10,7 +10,7 @@ const createUser = async (userBody) => {
   }
   const oneTimeCode = Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
 
-  if (userBody.role === "user" || userBody.role === "admin") {
+    if (userBody.role === "user" || userBody.role === "admin") {
     const userName =
       userBody.fullName ||
       [userBody.firstName, userBody.lastName].filter(Boolean).join(" ") ||
@@ -94,7 +94,7 @@ const isUpdateUser = async (userId, updateBody) => {
   const oneTimeCode =
     Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
 
-  if (updateBody.role === "user") {
+    if (updateBody.role === "user" || updateBody.role === "admin") {
     const userName =
       updateBody.fullName ||
       [updateBody.firstName, updateBody.lastName].filter(Boolean).join(" ") ||
@@ -106,6 +106,7 @@ const isUpdateUser = async (userId, updateBody) => {
 
   Object.assign(user, updateBody, {
     isDeleted: false,
+    isSuspended: false,
     isEmailVerified: false,
     isResetPassword: false,
     isPhoneNumberVerified: false,
